@@ -1,0 +1,15 @@
+{
+  "db_name": "[code].db",
+  "domain_code": "GOV-AXX",
+  "schema_version": "2.1",
+  "tables": [
+    "[code]_business_records"
+  ],
+  "dependencies": {
+    "mother_db": "GOV-300",
+    "required_tables": [
+      "master_agencies",
+      "universal_keys"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "project_name": "tw-[code]-db",
+  "domain_code": "GOV-AXX",
+  "agency_name": "經濟部",
+  "agency_oid": "[2.16.886.101...]",
+  "mother_project_id": "GOV-300",
+  "mother_domain_map_path": "/Volumes/D2024/data/gov-db-in/domain_map_config.json",
+  "five_pillars_alignment": {
+    "publisher_pillar": "master_agencies.sqlite",
+    "spatial_pillar": "universal_keys.sqlite (admin_code)",
+    "hydrology_pillar": "universal_keys.sqlite (river_id, station_id)",
+    "corporate_pillar": "npo_registry / tax_id",
+    "temporal_pillar": "ISO-8601 (YYYY-MM-DDTHH:MM:SS+08:00)"
+  },
+  "spec_version": "v0.1.0",
+  "pgs_spec_version": "3.2",
+  "cgs_spec_version": "v2.4",
+  "aiif": {
+    "readme": "aiif/README.md",
+    "api": "aiif/prompt_for_api.md",
+    "db": "aiif/prompt_for_db.md"
+  }
+}
