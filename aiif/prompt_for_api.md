@@ -13,7 +13,7 @@
 
 ```bash
 # 原生 CLI 進入點 (於 [專案程式碼] 根目錄下執行)
-python src/cli/moea_cli.py <COMMAND> [SUBCOMMAND] [ARGS...] [OPTIONS]
+python scripts/moea_cli.py <COMMAND> [SUBCOMMAND] [ARGS...] [OPTIONS]
 ```
 
 ---
@@ -51,17 +51,28 @@ python src/cli/moea_cli.py <COMMAND> [SUBCOMMAND] [ARGS...] [OPTIONS]
 所有標註 `✔` 之 Pipe 支援命令，均支援自動感應管道輸入：
 * **逐行輸入 (Line-by-Line)**：
   ```bash
-  cat targets.txt | python src/cli/moea_cli.py search -j
+  cat targets.txt | python scripts/moea_cli.py search -j
   ```
 * **逗號分隔清單 (Comma-separated)**：
   ```bash
-  echo "關鍵字A, 關鍵字B" | python src/cli/moea_cli.py search -j
+  echo "關鍵字A, 關鍵字B" | python scripts/moea_cli.py search -j
   ```
 * **JSON Array 輸入**：
   ```bash
-  echo '["關鍵字A", "關鍵字B"]' | python src/cli/moea_cli.py search -j
+  echo '["關鍵字A", "關鍵字B"]' | python scripts/moea_cli.py search -j
   ```
 * **顯式管道引數 (`-`)**：
   ```bash
-  cat targets.txt | python src/cli/moea_cli.py search - -j
+  cat targets.txt | python scripts/moea_cli.py search - -j
   ```
+
+
+## 業務模組子命令與特色篩選 (`e10`–`e60`)
+- `e10`（商業登記與公司治理）：`--county`、`--min-capital`
+- `e20`（工廠、標準與檢驗）：`--county`、`--type`
+- `e30`（能源、油氣與節能）：`--county`、`--type`
+- `e40`（水利署水文與災防）：`--county`、`--basin`
+- `e50`（中小企業與創新）：`--county`、`--min-amount`
+- `e60`（智慧財產權與國際貿易）：`--type`、`--min-amount`
+
+所有 `e10`–`e60` 均支援 `resolve_pipe_inputs()` 多型 Pipe 串接（自動從上游 JSON 抽取 `tax_id` / `entity_name` / `primary_name` / `entity_id`）。

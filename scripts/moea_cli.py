@@ -73,6 +73,9 @@ def main() -> None:
     p_search = subparsers.add_parser("search", parents=[common_parser], help="全域 FTS5 檢索 (支援 Pipe)")
     p_search.add_argument("keyword", nargs="?", default=None, help="檢索關鍵字 (可透過 stdin 傳入)")
 
+    p_syn = subparsers.add_parser("synergy", parents=[common_parser], help="產生跨部會協同查詢標準 Payload (GOV-A09 -> 他部會)")
+    p_syn.add_argument("tax_id", help="統一編號 (8碼)")
+
     mod_views = {
         "e10": ("v_e10_entity_summary", "entity_name", "商業登記與公司治理查詢"),
         "e20": ("v_e20_factory_summary", "entity_name", "工廠、標準與檢驗查詢"),
@@ -151,6 +154,20 @@ def main() -> None:
         emit_pipeline_output(targets, console, args.json, args.stream, args.quiet, "admin_code", "Pipe 解析結果")
     elif args.command == "search":
         handle_e00_search(db_path, args.keyword, args.limit, args.quiet, args.json, args.stream, console)
+    elif args.command == "synergy":
+        if not db_path.exists():
+            console.print("[yellow]資料庫尚未初始化[/yellow]")
+            return
+        hub_dir = Path(__file__).resolve().parent.parent / "modules" / "00_master_hub"
+        if str(hub_dir) not in sys.path:
+            sys.path.insert(0, str(hub_dir))
+        from commands_00 import build_cross_ministry_payload
+        conn = get_connection_with_udfs(db_path, read_only=True)
+        try:
+            payload = build_cross_ministry_payload(conn, args.tax_id)
+        finally:
+            conn.close()
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
     elif args.command in mod_views:
         view_name, name_col, title = mod_views[args.command]
         if not db_path.exists():

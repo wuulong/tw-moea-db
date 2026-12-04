@@ -55,3 +55,20 @@ def search_global_entities(db_path: Path, keyword: str, limit: int = 10) -> List
         conn.close()
         
     return rows
+
+
+def build_cross_ministry_payload(conn, tax_id: str) -> dict:
+    """組合 e10/e20/e50/e60 企業跨部會協同查詢標準 Payload (供 GOV-300/A13/A18/A19/A21 串接)"""
+    tid = str(tax_id or "").strip()
+    comp = [dict(r) for r in conn.execute("SELECT tax_id, company_name, county, capital_amount FROM e10_companies WHERE tax_id = ?", (tid,)).fetchall()]
+    fac = [dict(r) for r in conn.execute("SELECT factory_id, factory_name, county FROM e20_factories WHERE tax_id = ?", (tid,)).fetchall()]
+    sbir = [dict(r) for r in conn.execute("SELECT grant_id, project_name, amount_ntd FROM e50_sme_grants WHERE tax_id = ?", (tid,)).fetchall()]
+    trade = [dict(r) for r in conn.execute("SELECT grant_id, recipient_name, amount_ntd FROM e60_trade_grants WHERE tax_id = ?", (tid,)).fetchall()]
+    return {
+        "tax_id": tid,
+        "source_domain": "GOV-A09",
+        "e10_companies": comp,
+        "e20_factories": fac,
+        "e50_grants": sbir,
+        "e60_trade_grants": trade,
+    }

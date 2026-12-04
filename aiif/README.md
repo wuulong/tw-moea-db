@@ -35,3 +35,6 @@
 2. **客觀去個人特徵與公共公開資料**：本專案所有資料均萃取自政府開放資料平台（data.gov.tw）與主管機關公開資料集，不涉及個人未公開隱私資訊。
 3. **只讀安全性與外部查詢隔離**：外部 Agent 僅享有對 `moea.db` 之唯讀掛載權 (`mode=ro`)，任何資料變更必須透過標準 ETL 與稽核管線進行。
 4. **CGS v2.4 串流分離鐵律**：所有 CLI 產出之格式化展示與除錯日誌嚴格限制於 `stderr`，管道輸出 (`stdout`) 僅流通乾淨 JSON/NDJSON，杜絕管線中斷。
+
+
+> **版本狀態 (`v0.2.0`)**：已完成 `e00`–`e60` 核心實作、CGS v2.6 多段 Pipe CLI (`scripts/moea_cli.py`) 與 8-Tab Scope TUI (`scripts/moea_scope.py`)。

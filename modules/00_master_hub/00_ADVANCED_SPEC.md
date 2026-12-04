@@ -53,3 +53,53 @@ python scripts/moea_cli.py e10 臺中 -j -n 10 | python scripts/moea_cli.py e60 
 # 3. 工廠與節能/能源業者交叉比對 (e20 -> e30)
 python scripts/moea_cli.py e20 新北 -j -n 10 | python scripts/moea_cli.py e30 -j
 ```
+
+
+---
+
+## 六、 跨部會協同作戰藍圖 (`GOV-A09` × `GOV-300` × `GOV-A19` × `GOV-A18`)
+
+`e00` (`00_master_hub`) 作為經濟部對外協同樞紐，透過統一編號 (`tax_id`)、空間行政區碼 (`county` / `town`) 與水利流域鍵值，與目前已上線之部會專案形成以下四條核心跨部會協作管線：
+
+### 1. 與 `GOV-300` (`tw-gov-db` 母大腦) — 統一編號與中文 FTS5 樞紐
+- **協同機制**：由 `tw-gov-db` 的 `govdb_cli.py resolve-tax-id <tax_id>` 作為單一入口，同步觸發 `GOV-A09` (`scripts/moea_cli.py search`) 與其他部會。
+- **語意對齊**：共用 `DGS v2.0` 的 `tokenize_cjk_bigrams` 與 `safe_fts5_search` 安全回退規範，確保跨庫中文檢索一致性。
+
+### 2. 與 `GOV-A19` (`tw-agro-db` 農業部) — 「農企業 × 工廠 × 灌溉水文」聯防
+- **食安與農企業追蹤**：透過 `tax_id` 將 `e10`（公司/商業登記）、`e20`（特定/臨時工廠登記）與 `tw-agro-db` 的農企業/產銷履歷串接，辨識「農地違章工廠」或具農業補助資格之加工廠。
+- **水資源與灌溉聯動**：將 `e40`（水利署水庫水情、即時水位、淹水感測）與 `tw-agro-db` 的農田水利灌區/水質監測對齊，建立乾旱停灌預警與水情調度視圖。
+
+### 3. 與 `GOV-A18` (`tw-med-db` 衛福部) — 「生技醫材研發 × 藥證 × 貿易補助」
+- **生技產業全景**：透過 `tax_id` 將 `e50`（SBIR 生技研發補助）、`e60`（發明專利/著名商標/國際展覽補助）與 `tw-med-db` 的醫療器材/藥品許可證及醫療機構清冊串接，追蹤「獲經濟部研發補助 ➔ 取得衛福部藥證/醫材證 ➔ 拓展國際貿易」的完整生命週期。
+
+### 4. 跨部會標準串接指令範例 (Co-work Pipeline)
+```bash
+# 由 GOV-300 母大腦一鍵發動跨部會統編聯查 (GOV-A09 + GOV-A19 + GOV-A18)
+python ../../../../events-2026Q3/gov-db-in/tw-gov-db/scripts/govdb_cli.py resolve-tax-id 22067948 -j
+
+# 由經濟部 e50 高額補助企業名單，透過 Pipe 導出統編供他部會聯查
+python scripts/moea_cli.py e50 --min-amount 500000 -j -n 10
+```
+
+### 5. 與內政部 (`GOV-A13` / `tw-moi-db`) — 「國土空間 × 商業聚落 × 複合災防」聯防
+- **產業聚落與人口空間分析**：透過行政區碼 (`county` / `town`) 與空間座標，將 `e10`（公司/商業登記）、`e20`（特定/觀光工廠）與內政部地籍、村里人口結構及都市計畫區對齊，評估產業聚落密度與區域發展熱區。
+- **水文與坡地複合災防**：將 `e40`（水利署淹水感測、水庫水情、堤防結構安全）與內政部土石流潛勢區、避難收容所容納量對接，建立跨部會複合型災害預警與收容調度。
+
+### 6. 與金管會 (`GOV-A21` / `tw-fsc-db`) — 「公司治理 × 金融監理 × 綠色轉型」聯防
+- **上市櫃企業全景與風險預警**：透過 `tax_id` 與 `stock_code` 將 `e10`（公司登記資本額、登記狀態）與金管會公開發行/上市櫃財報、重大訊息及裁罰紀錄串接，強化企業信用與法遵風險評分 (`RISK_BADGE`)。
+- **ESG 綠色金融對接**：將 `e20`（綠色成長產品/技術廠商）、`e30`（ESCO 節能服務業者與節能標章）與金管會永續金融/綠色授信名單對照，追蹤企業減碳投資與綠能轉型實績。
+
+
+---
+
+## 七、 跨部會真實能力對接與 Pipe 藍圖 (依據 `domain_map_config.json`)
+
+以下設計嚴格依據各部會於 `tw-gov-db/domain_map_config.json` 實際註冊暴露之 `cli_commands`：
+
+| 目標部會 | 對方真實暴露命令 (`cli_commands`) | `GOV-A09` (`tw-moea-db`) 對接模組 | 跨部會協同場景 |
+| :--- | :--- | :--- | :--- |
+| **`GOV-300` (`tw-gov-db`)** | `align-address`, `lookup-cadastral`, `stations`, `hydrate`, `resolve-tax-id` | `e00` (`search`), `e10`, `e40` | 地址正規化 (`align-address`)、水文站點聚合 (`stations`/`hydrate`)、統編跨庫聯查 (`resolve-tax-id`) |
+| **`GOV-A19` (`tw-agro-db`)** | `query-crop`, `align-farmland`, `export`, `search` | `e20` (特定/臨時工廠), `e40` (水文) | `e20` 工廠地址/地籍串接 `align-farmland` 偵測農地違章工廠；`e40` 水情對接 `query-crop` 乾旱停灌評估 |
+| **`GOV-A13` (`tw-moi-db`)** | `profile`, `radar`, `m10`–`m63`, `search` | `e10`, `e20`, `e40` | `e10`/`e20` 產業聚落串接 `tw-moi-db profile` 區域人口與避難收容；`e40` 淹水預警對接 `radar` 國土雷達 |
+| **`GOV-A21` (`tw-fsc-db`)** | `companies`, `banks`, `insurers`, `securities`, `align`, `search` | `e10`, `e20`, `e30`, `e50` | `e10` 公司統編串接 `tw-fsc-db companies` / `align` 進行上市櫃治理與授信風險交叉比對 |
+| **`GOV-A18` (`tw-med-db`)** | `list`, `search`, `status` | `e50` (SBIR), `e60` (專利/展覽) | `e50` 生技研發補助廠商串接 `tw-med-db search` 追蹤衛福部藥證/醫材許可證取證進度 |
