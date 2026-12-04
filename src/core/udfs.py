@@ -2,7 +2,7 @@
 """
 [metadata]
 name: udfs.py
-title: 部會資料庫 ([專案程式碼] / GOV-A09) 全域 SQLite 原生 UDF 註冊工廠
+title: 部會資料庫 (tw-moea-db / GOV-A09) 全域 SQLite 原生 UDF 註冊工廠
 description: 提供 DGS v2.0 15 個通用基底決定性 UDF + 領域擴充插槽 register_domain_udfs() 與 WAL/mode=ro 連線工廠。
 category: core
 version: 3.0.0
@@ -34,9 +34,17 @@ def roc_to_iso(val: Any) -> str:
     return parse_taiwan_date_universal(val)
 
 
-def parse_num(val: Any) -> float:
-    """UDF: 安全解析浮點數，去除千分位逗號、空白、保留負號"""
-    return safe_float(val, 0.0)
+def parse_num(val: Any) -> Optional[float]:
+    """UDF: 安全解析浮點數，去除千分位逗號、空白、保留負號；無效值或 '-' 回傳 None (SQLite NULL)"""
+    if val is None:
+        return None
+    s = str(val).strip().replace(",", "")
+    if not s or s in ("-", "--", "N/A", "NA", "null", "NULL"):
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 
 def clean_str(val: Any) -> str:
@@ -255,11 +263,25 @@ def governance_radar_badge(composite_score: Any) -> str:
     return "🟢 穩健"
 
 
+def risk_badge(score: Any, warn_thresh: float = 40.0, alert_thresh: float = 70.0) -> str:
+    """UDF: 經濟部通用風險燈號"""
+    val = parse_num(score)
+    if val is None:
+        return "⚪ 未知"
+    if val >= alert_thresh:
+        return "🔴 警戒"
+    if val >= warn_thresh:
+        return "🟡 關注"
+    return "🟢 穩健"
+
+
 def register_domain_udfs(conn: sqlite3.Connection) -> int:
-    """部會領域擴充 UDF 插槽 (預設註冊空間與 6 大風險燈號 UDF)"""
+    """部會領域擴充 UDF 插槽 (預設註冊空間與風險燈號 UDF)"""
     domain_funcs = [
         ("ROAD_HIERARCHY_LEVEL", 1, road_hierarchy_level),
         ("CLASSIFY_NLSC_MARKTYPE", 1, classify_nlsc_marktype),
+        ("RISK_BADGE", 1, lambda s: risk_badge(s)),
+        ("RISK_BADGE", 3, risk_badge),
         ("LANDSLIDE_RISK_BADGE", 2, landslide_risk_badge),
         ("CLEANUP_PROGRESS_BADGE", 4, cleanup_progress_badge),
         ("ROAD_BOTTLENECK_BADGE", 2, road_bottleneck_badge),

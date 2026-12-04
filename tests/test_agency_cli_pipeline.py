@@ -23,7 +23,7 @@ from core.moea_core import (
 
 class TestAgencyCliPipeline(unittest.TestCase):
     def test_cli_entry_under_300_lines(self) -> None:
-        cli_files = list((SRC_DIR / "cli").glob("*_cli.py"))
+        cli_files = list((SRC_DIR.parent / "scripts").glob("*_cli.py"))
         self.assertTrue(len(cli_files) >= 1)
         for cf in cli_files:
             lines = len(cf.read_text(encoding="utf-8").splitlines())

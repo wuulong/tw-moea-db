@@ -3,7 +3,7 @@
 """
 [metadata]
 name: moea_cli.py
-title: 經濟部 ([專案程式碼] / GOV-A09) 官方 CLI 工具
+title: 經濟部 (tw-moea-db / GOV-A09) 官方 CLI 工具
 description: 符合 CGS v2.6 (Pipeline-Native) 與 DGS v2.0 規範之開放資料庫命令列工具。
 category: cli
 spec: scripts/specs/moea_cli.spec.md
@@ -21,7 +21,7 @@ from rich.console import Console
 # 顯式宣告 CGS 規格版號
 __cli_spec_version__ = "2.6"
 
-src_dir = Path(__file__).resolve().parent.parent
+src_dir = Path(__file__).resolve().parent.parent / "src"
 if str(src_dir) not in sys.path:
     sys.path.insert(0, str(src_dir))
 
@@ -34,7 +34,7 @@ from core.moea_core import (
 )
 from core.udfs import get_connection_with_udfs
 from cli.handlers.status_handler import get_doctor_report, get_schema, get_status, render_status
-from cli.handlers.a00_handlers import handle_a00_search
+from cli.handlers.e00_handlers import handle_e00_search
 
 # CGS v2.6 規範：Rich 與 UI 提示徹底隔離至 stderr
 console = Console(stderr=True)
@@ -51,7 +51,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(
         prog="moea_cli.py",
-        description="經濟部 ([專案程式碼]) Pipeline-Native 命令列工具 (CGS v2.6)",
+        description="經濟部 (tw-moea-db) Pipeline-Native 命令列工具 (CGS v2.6)",
         parents=[common_parser],
     )
     subparsers = parser.add_subparsers(dest="command", help="可用子命令")
@@ -73,15 +73,37 @@ def main() -> None:
     p_search = subparsers.add_parser("search", parents=[common_parser], help="全域 FTS5 檢索 (支援 Pipe)")
     p_search.add_argument("keyword", nargs="?", default=None, help="檢索關鍵字 (可透過 stdin 傳入)")
 
+    mod_views = {
+        "e10": ("v_e10_entity_summary", "entity_name", "商業登記與公司治理查詢"),
+        "e20": ("v_e20_factory_summary", "entity_name", "工廠、標準與檢驗查詢"),
+        "e30": ("v_e30_energy_overview", "entity_name", "能源、油氣與節能查詢"),
+        "e40": ("v_e40_water_summary", "entity_name", "水利署水文與災防查詢"),
+        "e50": ("v_e50_sme_summary", "entity_name", "中小企業與創新查詢"),
+        "e60": ("v_e60_ip_trade_summary", "entity_name", "智慧財產權與國際貿易查詢"),
+    }
+    for m_cmd, (_, _, m_help) in mod_views.items():
+        pm = subparsers.add_parser(m_cmd, parents=[common_parser], help=m_help)
+        pm.add_argument("keyword", nargs="?", default=None, help="篩選關鍵字")
+        if m_cmd in ("e10", "e20", "e30", "e40", "e50"):
+            pm.add_argument("--county", default=None, help="依縣市篩選")
+        if m_cmd in ("e20", "e30", "e60"):
+            pm.add_argument("--type", dest="category", default=None, help="依類別篩選")
+        if m_cmd == "e10":
+            pm.add_argument("--min-capital", type=float, default=None, help="最低資本額 (元)")
+        if m_cmd == "e40":
+            pm.add_argument("--basin", default=None, help="依流域名稱篩選")
+        if m_cmd in ("e50", "e60"):
+            pm.add_argument("--min-amount", type=float, default=None, help="最低補助金額 (元)")
+
     args = parser.parse_args()
     db_path, _ = get_agency_db_path(args.db)
 
     if args.command == "version":
-        info = {"project": "[專案程式碼]", "domain_code": "GOV-A09", "cgs_version": __cli_spec_version__}
+        info = {"project": "tw-moea-db", "domain_code": "GOV-A09", "cgs_version": __cli_spec_version__}
         if args.json or args.stream:
             print(json.dumps(info, ensure_ascii=False))
         else:
-            console.print(f"[專案程式碼] (GOV-A09) - CGS v{__cli_spec_version__}")
+            console.print(f"tw-moea-db (GOV-A09) - CGS v{__cli_spec_version__}")
     elif args.command == "status":
         render_status(get_status(args.db), console, json_mode=args.json)
     elif args.command == "doctor":
@@ -128,7 +150,52 @@ def main() -> None:
             targets = adapt_granularity(targets, "COUNTY")
         emit_pipeline_output(targets, console, args.json, args.stream, args.quiet, "admin_code", "Pipe 解析結果")
     elif args.command == "search":
-        handle_a00_search(db_path, args.keyword, args.limit, args.quiet, args.json, args.stream, console)
+        handle_e00_search(db_path, args.keyword, args.limit, args.quiet, args.json, args.stream, console)
+    elif args.command in mod_views:
+        view_name, name_col, title = mod_views[args.command]
+        if not db_path.exists():
+            console.print("[yellow]資料庫尚未初始化[/yellow]")
+            return
+        conn = get_connection_with_udfs(db_path, read_only=True)
+        try:
+            keywords = resolve_pipe_inputs(getattr(args, "keyword", None))
+            cols = {r[1] for r in conn.execute(f"PRAGMA table_info({view_name})").fetchall()}
+            has_tax = "tax_id" in cols
+            extra_conds, extra_params = [], []
+            if getattr(args, "county", None) and "county" in cols:
+                extra_conds.append("county = ?")
+                extra_params.append(args.county)
+            if getattr(args, "category", None) and "category" in cols:
+                extra_conds.append("category = ?")
+                extra_params.append(args.category)
+            if getattr(args, "min_capital", None) is not None and "capital_ntd" in cols:
+                extra_conds.append("capital_ntd >= ?")
+                extra_params.append(args.min_capital)
+            if getattr(args, "basin", None) and "basin_name" in cols:
+                extra_conds.append("basin_name LIKE ?")
+                extra_params.append(f"%{args.basin}%")
+            if getattr(args, "min_amount", None) is not None:
+                amt_col = "metric_val" if "metric_val" in cols else ("amount_ntd" if "amount_ntd" in cols else "")
+                if amt_col:
+                    extra_conds.append(f"{amt_col} >= ?")
+                    extra_params.append(args.min_amount)
+
+            rows = []
+            if keywords:
+                for item in keywords:
+                    kw = (item.get("tax_id") or item.get("entity_name") or item.get("primary_name") or item.get("entity_id") or "") if isinstance(item, dict) else str(item)
+                    if not kw:
+                        continue
+                    kw_cond = f"({name_col} LIKE ? OR tax_id = ?)" if has_tax else f"{name_col} LIKE ?"
+                    kw_params = [f"%{kw}%", kw] if has_tax else [f"%{kw}%"]
+                    where_sql = " AND ".join([kw_cond] + extra_conds)
+                    rows.extend(dict(r) for r in conn.execute(f"SELECT * FROM {view_name} WHERE {where_sql} LIMIT ?", kw_params + extra_params + [args.limit]).fetchall())
+            else:
+                where_sql = ("WHERE " + " AND ".join(extra_conds)) if extra_conds else ""
+                rows = [dict(r) for r in conn.execute(f"SELECT * FROM {view_name} {where_sql} LIMIT ?", extra_params + [args.limit]).fetchall()]
+        finally:
+            conn.close()
+        emit_pipeline_output(rows, console, args.json, args.stream, args.quiet, name_col, title)
     else:
         parser.print_help(sys.stderr)
 

@@ -2,7 +2,7 @@
 """
 [metadata]
 name = "status_handler"
-description = "[專案程式碼] CLI 狀態診斷、資料真偽檢驗與 Schema 導覽處理器"
+description = "tw-moea-db CLI 狀態診斷、資料真偽檢驗與 Schema 導覽處理器"
 """
 
 import json
@@ -98,4 +98,40 @@ def render_status(status_data: Dict[str, Any], console: Console, json_mode: bool
         return
     console.print(f"[bold cyan]🏛️ {status_data['agency_info'].get('agency_name', '經濟部')} ({status_data['domain_code']})[/bold cyan]")
     console.print(f"   DB 路徑: {status_data['db_path']} ({status_data['db_source']})")
-    console.print(f"   實體表數: {len(status_data['tables'])} | 檢視數: {len(status_data['views'])} | 總筆數: {status_data['total_physical_records']}")
+    console.print(f"   實體表數: {len(status_data['tables'])} | 檢視數: {len(status_data['views'])} | 總筆數: {status_data['total_physical_records']:,}")
+    db_p = Path(status_data["db_path"])
+    if db_p.exists():
+        size_mb = db_p.stat().st_size / (1024 * 1024)
+        console.print(f"   檔案大小: {size_mb:.2f} MB")
+
+    from rich.table import Table
+    tbl = Table(title="📊 各資料表筆數明細", show_lines=False)
+    tbl.add_column("資料表名稱", style="cyan")
+    tbl.add_column("筆數", justify="right", style="green")
+    tbl.add_column("層級", style="magenta")
+    for t in status_data.get("tables", []):
+        name = t["table"]
+        if any(name.endswith(sfx) for sfx in ("_config", "_content", "_data", "_docsize", "_idx")):
+            continue
+        tbl.add_row(name, f"{t['count']:,}", t.get("data_tier", "REAL"))
+    console.print(tbl)
+
+    mods = status_data.get("modules", [])
+    if mods:
+        mtbl = Table(title="🧩 已註冊子模組狀態 (sys_module_metadata)", show_lines=False)
+        mtbl.add_column("模組", style="cyan")
+        mtbl.add_column("名稱")
+        mtbl.add_column("資料表")
+        mtbl.add_column("入庫筆數", justify="right", style="green")
+        mtbl.add_column("模式", style="yellow")
+        mtbl.add_column("最近同步")
+        for m in mods:
+            mtbl.add_row(
+                m.get("module_id", ""),
+                m.get("module_name", ""),
+                m.get("table_name", ""),
+                f"{m.get('record_count', 0):,}",
+                m.get("data_mode", ""),
+                str(m.get("last_synced_at", ""))[:19],
+            )
+        console.print(mtbl)

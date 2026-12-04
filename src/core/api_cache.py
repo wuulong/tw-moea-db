@@ -64,7 +64,7 @@ def fetch_with_cache(
 
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": "tw-moi-db/1.2 (CGS-v2.6 Read-Through-Cache)"},
+            headers={"User-Agent": "tw-moea-db/0.2 (CGS-v2.6 Read-Through-Cache)"},
         )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw_text = resp.read().decode("utf-8", errors="replace").strip()

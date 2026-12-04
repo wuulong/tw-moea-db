@@ -28,8 +28,8 @@
     "url": "https://opendata.wra.gov.tw/api/v2/51023e88-4c76-4dbc-bbb9-470da690d539?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "b6d646dc8baddc427648c9fa4bc43d8ac000f6bfceeca6820a03ffd3ed58dcd9",
-    "last_synced_at": "2026-12-04T07:29:32.046340"
+    "sha256": "69ac858d133259983ec8f154730324a87028064b50934f39082e6d34b0133457",
+    "last_synced_at": "2026-12-04T08:25:20.380159"
   },
   "36507": {
     "name": "冷凍空調業廠商資料",
@@ -76,8 +76,8 @@
     "url": "https://opendata.wra.gov.tw/api/v2/1b991bbb-ad85-4e7a-b931-06ce8749d3ed?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "24604d438755680f84ff680a3f76f11025d26af861cff69f3660f4b371347b0f",
-    "last_synced_at": "2026-12-04T07:05:05.891488"
+    "sha256": "4bc40067bec6d2a2abc8e87b720c61747ed1e698015a5840b97863b37cd9cea6",
+    "last_synced_at": "2026-12-04T08:25:26.943598"
   },
   "32729": {
     "name": "水利署所屬雨量站基本資料",
@@ -244,8 +244,8 @@
     "url": "https://opendata.wra.gov.tw/api/v2/2be9044c-6e44-4856-aad5-dd108c2e6679?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "986c976eae1e9723e152be964d7cafea9f69c79a5646121253c46dc4ee64409a",
-    "last_synced_at": "2026-12-04T07:30:23.325456"
+    "sha256": "990d98e4db8c0a06d4e60bb676ac531a3f03be122cc19209ac2084647ae0dd9b",
+    "last_synced_at": "2026-12-04T08:25:39.804290"
   },
   "32726": {
     "name": "水庫基本資料",
@@ -284,16 +284,16 @@
     "url": "https://opendata.wra.gov.tw/api/v2/3e9e4c4d-9758-49fe-8a65-90c88e11ea54?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "b885953d686986c39096f2ea474773b36ddfbd63b10f2df5c7fff81f6d0637f8",
-    "last_synced_at": "2026-12-04T07:10:24.979813"
+    "sha256": "719bab06a543ded82a8d0cacda6ed48b3b66f41c5ab0b3ae3fd1dd8998931827",
+    "last_synced_at": "2026-12-04T08:25:46.009924"
   },
   "143275": {
     "name": "IoW累計流量(雨水貯留)最新資料",
     "url": "https://opendata.wra.gov.tw/api/v2/ffa4febb-bc2d-4f6e-ad03-a7c7e6b66c8f?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "e1a0970a132597edcdb6cbee56971d462ae3495c185da9620b059211b70652bf",
-    "last_synced_at": "2026-12-04T07:10:25.486119"
+    "sha256": "2ed44734ebd6bdd6d2ea99a75a3901752338ed4d0de66f5390fbe6d7706df737",
+    "last_synced_at": "2026-12-04T08:25:46.604425"
   },
   "128508": {
     "name": "SBTR績優廠商",
@@ -356,16 +356,16 @@
     "url": "https://opendata.wra.gov.tw/api/v2/01a17b51-f15f-7def-9651-aa007ac44286?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "5845454034ceb84cd37ffbe5a4eb7e665be9c4088e327f936a28e268c972dfef",
-    "last_synced_at": "2026-12-04T07:14:50.500898"
+    "sha256": "8cce6546251a32d4bf98294cf942b52e06f7827d7fa43cbe4290c0a2d50b0d86",
+    "last_synced_at": "2026-12-04T08:25:51.934021"
   },
   "142982": {
     "name": "IoW堤防結構安全最新資料",
     "url": "https://opendata.wra.gov.tw/api/v2/ca07732f-fe0a-44da-8fc5-dbabdc6fbbe0?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "2d71cdc23f6b6fb3d272644955e9df75e917d16c9442e67ca4e78316119b536f",
-    "last_synced_at": "2026-12-04T07:14:51.005303"
+    "sha256": "c8279d4516979c056f627492bde42b52972436f94a8826b68dfe269b444af174",
+    "last_synced_at": "2026-12-04T08:25:52.613815"
   },
   "167896": {
     "name": "排水基本資料",
@@ -388,8 +388,8 @@
     "url": "https://opendata.wra.gov.tw/api/v2/73c4c3de-4045-4765-abeb-89f9f9cd5ff0?sort=_importdate%20asc&format=CSV",
     "etag": "",
     "last_modified": "",
-    "sha256": "c1f37e82c170256c3286f43f7fdbc6650892a73988ff5c279f0f3dc5d88be3e7",
-    "last_synced_at": "2026-12-04T07:30:35.996930"
+    "sha256": "532659f0f7847653485f7c138d20e7c6e48e859b84687aa6647e37c2c2627784",
+    "last_synced_at": "2026-12-04T08:25:54.595644"
   },
   "25798": {
     "name": "水利署陸上昆蟲類調查資料",

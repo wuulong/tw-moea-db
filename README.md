@@ -1,7 +1,7 @@
 # 台灣經濟部開放資料與產業情報資料庫 (`tw-moea-db` / `GOV-A09`)
 
 - **權威機關 OID**: `2.16.886.101.20003.20002`
-- **當前版本**: `v0.1`（三位一體規格先行完成，準備進入 ETL 與實作階段）
+- **當前版本**: `v0.2.0`（核心基座、`e10`–`e60` ETL/查詢、8-Tab Scope TUI 與 CGS v2.6 Pipe 串接實作完成）
 - **核心資料庫**: `moea.db`（支援四階路徑解析與 SQLite FTS5 + 7 大原生 UDF）
 
 ## 1. 模組架構 (`e00` ～ `e60`)
@@ -18,16 +18,16 @@
 ## 2. 原生命令列工具 (Pipeline-Native CLI)
 ```bash
 # 檢視 CLI 說明與子命令
-python src/cli/moea_cli.py --help
+python scripts/moea_cli.py --help
 
-# 檢視資料庫狀態與三態真偽審計
-python src/cli/moea_cli.py status
+# 檢視資料庫狀態與各表筆數明細
+python scripts/moea_cli.py status
 
-# 執行互動式終端瞄準鏡 (Scope TUI)
-python src/cli/moea_scope.py --tab 0
+# 執行互動式終端瞄準鏡 (8-Tab Scope TUI)
+python scripts/moea_scope.py --tab 9
 
-# 執行開放資料智慧同步與樣本抽取 (含 ETag / SHA-256 防護)
-python scripts/moea_data_sync.py --check-updates --no-etl
+# 執行開放資料智慧同步與增量入庫 (含 ETag / SHA-256 防護)
+python scripts/moea_data_sync.py --check-updates
 ```
 
 ## 3. 儲存與目錄規範

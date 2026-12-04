@@ -17,7 +17,8 @@ SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from cli.moea_scope import TAB_DEFS, AgencyScopeApp
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.moea_scope import TAB_DEFS, AgencyScopeApp
 
 
 class TestAgencyScope(unittest.TestCase):

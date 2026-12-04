@@ -31,3 +31,25 @@
 ### 情境 E：重大經濟/環保違法案件全生命週期追蹤 (`e10/e20` ↔ 司法裁判 `law_meta_in`) `[FUTURE]`
 - **業務痛點**：追蹤企業從「標準檢驗局撤銷正字標記 (`e20`)」➔「行政裁罰」➔「法院民事/刑事裁判」的完整合規歷史。
 - **跨庫 Join 契約**：以 `company_name` 別名與 `tax_id` 進行模糊對齊與司法判決文號關聯。
+
+
+---
+
+## 五、 跨模組 Pipe 整合契約與實戰組合食譜 (CGS v2.6 Pipeline)
+
+### 1. 多型 Pipe 鍵值萃取契約
+`e00` (`search`) 與 `e10`–`e60` 子命令均透過 `resolve_pipe_inputs()` 接收 `stdin` 上游輸出（支援純文字逐行、JSON 陣列、NDJSON `--stream`），並依優先順序自動萃取查詢鍵值：
+`tax_id` ➔ `entity_name` ➔ `primary_name` ➔ `entity_id`
+
+### 2. 標準跨模組組合食譜 (Recipes)
+```bash
+# 1. e00 母大腦全域搜尋驅動 e10 公司商業與 e20 工廠檢驗
+python scripts/moea_cli.py search 臺東 -j -n 5 | python scripts/moea_cli.py e10 -j
+
+# 2. 企業 360° 補助與智財追蹤 (e10 -> e50 / e60)
+python scripts/moea_cli.py e10 臺中 -j -n 10 | python scripts/moea_cli.py e50 -j
+python scripts/moea_cli.py e10 臺中 -j -n 10 | python scripts/moea_cli.py e60 -j
+
+# 3. 工廠與節能/能源業者交叉比對 (e20 -> e30)
+python scripts/moea_cli.py e20 新北 -j -n 10 | python scripts/moea_cli.py e30 -j
+```

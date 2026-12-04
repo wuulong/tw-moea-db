@@ -16,21 +16,26 @@ from typing import Any, Dict, List, Optional
 def _ensure_metadata_table(cursor: sqlite3.Cursor) -> None:
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS sys_module_metadata (
-            module_id TEXT PRIMARY KEY,
+            module_id TEXT NOT NULL,
             module_name TEXT NOT NULL,
             table_name TEXT NOT NULL,
             record_count INTEGER DEFAULT 0,
+            data_source_state TEXT DEFAULT 'SAMPLE',
             data_mode TEXT DEFAULT 'SAMPLE',
             schema_version TEXT DEFAULT '1.0.0',
-            last_synced_at TEXT NOT NULL,
-            last_updated TEXT NOT NULL
+            last_synced_at TEXT DEFAULT '',
+            last_updated_at TEXT DEFAULT '',
+            last_updated TEXT NOT NULL,
+            PRIMARY KEY (module_id, table_name)
         )
     """)
     cols = {r[1] for r in cursor.execute("PRAGMA table_info(sys_module_metadata)").fetchall()}
     for col, ddl in (
+        ("data_source_state", "TEXT DEFAULT 'SAMPLE'"),
         ("data_mode", "TEXT DEFAULT 'SAMPLE'"),
         ("schema_version", "TEXT DEFAULT '1.0.0'"),
         ("last_synced_at", "TEXT DEFAULT ''"),
+        ("last_updated_at", "TEXT DEFAULT ''"),
         ("last_updated", "TEXT DEFAULT ''"),
     ):
         if col not in cols:
@@ -63,10 +68,10 @@ def register_submodule_metadata(
     cursor.execute(
         """
         INSERT OR REPLACE INTO sys_module_metadata
-        (module_id, module_name, table_name, record_count, data_mode, schema_version, last_synced_at, last_updated)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (module_id, module_name, table_name, record_count, data_source_state, data_mode, schema_version, last_synced_at, last_updated_at, last_updated)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (module_id, module_name, table_name, record_count, data_mode, schema_version, now_ts, now_ts),
+        (module_id, module_name, table_name, record_count, data_mode, data_mode, schema_version, now_ts, now_ts, now_ts),
     )
 
     conn.commit()

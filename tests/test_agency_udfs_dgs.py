@@ -58,7 +58,7 @@ class TestAgencyUdfsAndDgs(unittest.TestCase):
         self.assertEqual(row[5], "")
         self.assertEqual(row[6], 502237620.0)
         self.assertEqual(row[7], -0.22)
-        self.assertEqual(row[8], 0.0)
+        self.assertIsNone(row[8])
         self.assertEqual(row[9], "臺北市 信義區")
         self.assertEqual(row[10], 1)
         self.assertEqual(row[11], 0)

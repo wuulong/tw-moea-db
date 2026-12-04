@@ -1,6 +1,6 @@
 # Justfile for tw-[code]-db (經濟部開放資料智庫)
 
-PYTHON := "/Users/wuulong/opt/anaconda3/envs/m2504/bin/python"
+PYTHON := env_var_or_default("PYTHON", "python3")
 
 # 1. 核心單元測試與母大腦連鎖驗證
 test:
@@ -25,8 +25,8 @@ agency-data-check:
 # 3. CLI 快速查詢
 status:
 	@echo "📊 檢查資料庫運作狀態看板..."
-	{{PYTHON}} src/cli/moea_cli.py status
+	{{PYTHON}} scripts/moea_cli.py status
 
 version:
 	@echo "🏷️ 查看 CLI 版本號..."
-	{{PYTHON}} src/cli/moea_cli.py version
+	{{PYTHON}} scripts/moea_cli.py version
