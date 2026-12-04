@@ -1,7 +1,7 @@
 # 台灣經濟部開放資料與產業情報資料庫 (`tw-moea-db` / `GOV-A09`)
 
 - **權威機關 OID**: `2.16.886.101.20003.20002`
-- **當前版本**: `v0.2.0`（核心基座、`e10`–`e60` ETL/查詢、8-Tab Scope TUI 與 CGS v2.6 Pipe 串接實作完成）
+- **當前版本**: `v0.2.1`（核心基座、`e10`–`e60` ETL/查詢、8-Tab Scope TUI、CGS v2.6 Pipe 串接與跨部會協同上線）
 - **核心資料庫**: `moea.db`（支援四階路徑解析與 SQLite FTS5 + 7 大原生 UDF）
 
 ## 1. 模組架構 (`e00` ～ `e60`)
@@ -28,6 +28,9 @@ python scripts/moea_scope.py --tab 9
 
 # 執行開放資料智慧同步與增量入庫 (含 ETag / SHA-256 防護)
 python scripts/moea_data_sync.py --check-updates
+
+# 輸出企業跨部會協同標準 Payload (GOV-A09 -> 他部會)
+python scripts/moea_cli.py synergy 22067948
 ```
 
 ## 3. 儲存與目錄規範
