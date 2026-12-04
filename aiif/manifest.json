@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "project_id": "tw-moea-db",
+  "project_name": "台灣經濟部資料庫 (GOV-A09 / tw-moea-db)",
+  "cgs_version": "2.6",
+  "entry_cli": "python scripts/moea_cli.py",
+  "tools": [
+    {
+      "name": "moea_cli.py",
+      "script_path": "scripts/moea_cli.py",
+      "description": "經濟部 (tw-moea-db) Pipeline-Native 命令列工具 (CGS v2.6)，涵蓋商業登記(e10)、工廠檢驗(e20)、能源節能(e30)、水利防災(e40)、中小企業(e50)、智財貿易(e60)與全域檢索/SQL/協同。",
+      "commands": [
+        "version",
+        "status",
+        "doctor",
+        "hub",
+        "schema",
+        "udf-list",
+        "sql",
+        "pipe-test",
+        "search",
+        "synergy",
+        "e10",
+        "e20",
+        "e30",
+        "e40",
+        "e50",
+        "e60"
+      ],
+      "standard_cmd": "python events-2026Q4/moea-db-in/tw-moea-db/scripts/moea_cli.py search '關鍵字' -j | ./pa aip-squeeze -n 5",
+      "ai_guidance": "支援 -j/--json 與 --stream (NDJSON) 管線串接，建議搭配 | ./pa aip-squeeze -n 5 控制輸出。各模組參數：e10(商業登記: [keyword] --county --min-capital)、e20(工廠檢驗: [keyword] --county --type)、e30(能源節能: [keyword] --county --type)、e40(水利防災: [keyword] --county --basin)、e50(中小企業: [keyword] --county --min-amount)、e60(智財貿易: [keyword] --type --min-amount)；另有 search/sql/synergy/doctor/schema。"
+    },
+    {
+      "name": "moea_data_sync.py",
+      "script_path": "scripts/moea_data_sync.py",
+      "description": "經濟部 (tw-moea-db) 開放資料同步與 SQLite 建庫腳本。",
+      "commands": [],
+      "standard_cmd": "python events-2026Q4/moea-db-in/tw-moea-db/scripts/moea_data_sync.py --help",
+      "ai_guidance": "用於同步經濟部開放資料至 data/*.db。"
+    },
+    {
+      "name": "moea_scope.py",
+      "script_path": "scripts/moea_scope.py",
+      "description": "經濟部 (tw-moea-db) Scope TUI 互動式終端瞄準鏡。",
+      "commands": [],
+      "standard_cmd": "python events-2026Q4/moea-db-in/tw-moea-db/scripts/moea_scope.py",
+      "ai_guidance": "互動式 TUI 介面，供人類於終端機瀏覽與檢索。"
+    }
+  ]
+}
