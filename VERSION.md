@@ -1,8 +1,13 @@
 # 版本演進紀錄 (VERSION.md)
 
-**當前版本**: `v0.2.3`
+**當前版本**: `v0.2.4`
 
 ---
+
+## `v0.2.4` (2026-12-17) — `e40` 河川代碼資料集匯入與中文 `trigram` FTS5 升級
+- **完整水系入庫 (`ID: 22228`)**：匯入經濟部水利署「河川代碼」與中央管河川基本資料，建立 `e40_rivers` 資料表（830 條主流與各級支流、含 `river_code`、`basin_name`、`wikidata_qid`）並同步至 `fts_moea_global`。
+- **中文全域檢索升級**：將 `fts_moea_global` 重建為 `tokenize='trigram'`，解決連續中文關鍵字（如 `頭前溪`、`新店溪`）FTS5 `MATCH` 退回 `LIKE` 的問題。
+- **站點河川代碼盤點與補齊**：新增 `scripts/e40_river_audit.py`，為 `e40_water_stations` 新增 `river_code` 欄位並對接 `tw-gov-db` (`g30`) 完成首波 210 筆補齊；同步更新 `book/06_conclusion_and_roadmap.md` 與 `scripts/manuals/moea_cli.md`。
 
 ## `v0.2.3` (2026-12-04) — 跨部會標準門面對齊
 - 補齊 `.gitignore`、`docs/ARCHITECTURE.md`，並於 `README.md` 顯式宣告 PGS v3.2 / DGS v2.0 / CGS v2.6。

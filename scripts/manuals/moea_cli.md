@@ -48,4 +48,7 @@ python scripts/moea_cli.py e50 --min-amount 500000 -j -n 20 | python scripts/moe
 
 # 5. 水域空間 -> 地方工廠 -> 企業登記 -> 補助 -> 智財 -> 全域索引
 python scripts/moea_cli.py e40 --county 新北市 -j -n 10 | python scripts/moea_cli.py e20 -j -n 10 | python scripts/moea_cli.py e10 -j -n 10 | python scripts/moea_cli.py e50 -j -n 10 | python scripts/moea_cli.py e60 -j -n 5 | python scripts/moea_cli.py search -j -n 5
+
+# 6. 全域 FTS5 (trigram) 中文河川檢索（含 e40_rivers 830 條水系，整合資料集 22228 河川代碼與中央管河川）
+python scripts/moea_cli.py search 頭前溪 -j
 ```

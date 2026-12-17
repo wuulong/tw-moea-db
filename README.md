@@ -1,8 +1,9 @@
 # 台灣經濟部開放資料與產業情報資料庫 (`tw-moea-db` / `GOV-A09`)
 
 - **權威機關 OID**: `2.16.886.101.20003.20002`
-- **當前版本**: `v0.2.1`（核心基座、`e10`–`e60` ETL/查詢、8-Tab Scope TUI、CGS v2.6 Pipe 串接與跨部會協同上線）
-- **核心資料庫**: `moea.db`（支援四階路徑解析與 SQLite FTS5 + 7 大原生 UDF）
+- **當前版本**: `v0.2.4`（**Production-Ready**；核心基座、`e10`–`e60` ETL/查詢、`e40_rivers` 830 條水系、8-Tab Scope TUI、CGS v2.6 Pipe 串接與跨部會協同上線）
+- **核心資料庫**: `moea.db`（總計 **462,756** 筆實體紀錄，支援四階路徑解析、SQLite FTS5 + 7 大原生 UDF）
+- **統一 CLI 與 Scope 入口**: `python scripts/moea_cli.py status --json` / `python scripts/moea_scope.py`
 - **遵守規格**: PGS v3.2 / DGS v2.0 / CGS v2.6
 
 ## 1. 模組架構 (`e00` ～ `e60`)

@@ -8,6 +8,7 @@ __pycache__/
 venv/
 
 # SQLite & Data Artifacts
+db/*.db
 *.db-shm
 *.db-wal
 *.sqlite-shm
