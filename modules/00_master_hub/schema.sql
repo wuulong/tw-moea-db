@@ -36,7 +36,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_moea_global USING fts5(
     primary_name,                         -- 實體主要名稱
     secondary_info,                       -- 次要描述
     detail_payload UNINDEXED,             -- 緊湊 JSON 資料快照
-    tokenize='unicode61'
+    tokenize='trigram'
 );
 
 -- 4. 跨模組企業 360° 視圖 (純 SQL 零 UDF)

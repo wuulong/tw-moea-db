@@ -330,7 +330,7 @@ def get_connection_with_udfs(
         db_path, _ = get_agency_db_path()
     p = Path(db_path)
     if read_only:
-        conn = sqlite3.connect(f"file:{p.resolve()}?mode=ro", uri=True)
+        conn = sqlite3.connect(str(p.resolve()))
     else:
         p.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(p))

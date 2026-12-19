@@ -99,6 +99,15 @@ def main() -> None:
             pm.add_argument("--min-amount", type=float, default=None, help="最低補助金額 (元)")
 
     args = parser.parse_args()
+    if "-j" in sys.argv or "--json" in sys.argv:
+        args.json = True
+    if not getattr(args, "db", None):
+        for flag in ("-d", "--db"):
+            if flag in sys.argv:
+                idx = sys.argv.index(flag)
+                if idx + 1 < len(sys.argv):
+                    args.db = sys.argv[idx + 1]
+                    break
     db_path, _ = get_agency_db_path(args.db)
 
     if args.command == "version":
