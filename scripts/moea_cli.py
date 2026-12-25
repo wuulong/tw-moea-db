@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -12,6 +13,77 @@ dependencies: rich
 cgs_version: 2.6
 """
 
+
+# --- HACP Layered Schema Hook (Dynamic Reflection) ---
+def _hacp_layered_schema_hook() -> None:
+    import argparse as _ap
+    import json as _json
+    import sys as _sys
+    if len(_sys.argv) < 2 or _sys.argv[1] != "schema":
+        return
+    if "--json" not in _sys.argv and "-j" not in _sys.argv:
+        return
+
+    _cli = Path(__file__).stem
+    _ver = "1.0.0"
+    _args = [a for a in _sys.argv[2:] if not a.startswith("-")]
+    _want_all = "--all" in _sys.argv
+
+    def _extract(parser: _ap.ArgumentParser, prefix: str = "") -> dict:
+        cmds = {}
+        for action in getattr(parser, "_actions", []):
+            if isinstance(action, _ap._SubParsersAction):
+                for name, subp in action.choices.items():
+                    full_name = f"{prefix}.{name}" if prefix else name
+                    summary = subp.description or ""
+                    for ca in getattr(action, "_choices_actions", []):
+                        if ca.dest == name and ca.help:
+                            summary = ca.help
+                            break
+                    props, req = {}, []
+                    for a in getattr(subp, "_actions", []):
+                        if isinstance(a, (_ap._HelpAction, _ap._SubParsersAction)):
+                            continue
+                        pname = a.dest
+                        ptype = "string"
+                        if a.type is int:
+                            ptype = "integer"
+                        elif a.type is float:
+                            ptype = "number"
+                        elif isinstance(a, (_ap._StoreTrueAction, _ap._StoreFalseAction)):
+                            ptype = "boolean"
+                        props[pname] = {"type": ptype, "description": a.help or ""}
+                        if getattr(a, "required", False):
+                            req.append(pname)
+                    cmds[full_name] = (summary, props, req)
+                    if any(isinstance(a, _ap._SubParsersAction) for a in getattr(subp, "_actions", [])):
+                        cmds.update(_extract(subp, full_name))
+        return cmds
+
+    def _dynamic_parse(self, args=None, namespace=None):
+        _cmds = _extract(self)
+        if _args:
+            _sub = _args[0]
+            if _sub not in _cmds:
+                print(_json.dumps({"error": f"找不到子命令: {_sub}", "cli": _cli}, ensure_ascii=False, indent=2))
+                _sys.exit(1)
+            _desc, _props, _req = _cmds[_sub]
+            _ex = {"subcommand": _sub}
+            for _rk in _req:
+                _ex[_rk] = f"<{_rk}>"
+            print(_json.dumps({"cli": _cli, "subcommand": _sub, "description": _desc, "input_schema": {"type": "object", "properties": _props, "required": _req}, "example": _ex}, ensure_ascii=False, indent=2))
+            _sys.exit(0)
+        if _want_all:
+            _all = {k: {"cli": _cli, "subcommand": k, "description": v[0], "input_schema": {"type": "object", "properties": v[1], "required": v[2]}} for k, v in _cmds.items()}
+            print(_json.dumps({"cli": _cli, "version": _ver, "subcommands": _all}, ensure_ascii=False, indent=2))
+            _sys.exit(0)
+        print(_json.dumps({"cli": _cli, "version": _ver, "subcommands": [{"name": k, "summary": v[0]} for k, v in _cmds.items()]}, ensure_ascii=False, indent=2))
+        _sys.exit(0)
+
+    _ap.ArgumentParser.parse_args = _dynamic_parse
+# --- End HACP Layered Schema Hook ---
+
+_hacp_layered_schema_hook()
 import argparse
 import json
 import sys
